@@ -1,0 +1,123 @@
+package com.example.payment.service;
+
+import com.example.payment.dto.PaymentRequest;
+import com.example.payment.dto.PaymentResponse;
+import com.example.payment.dto.PaymentUpdateRequest;
+import com.example.payment.entity.Payment;
+import com.example.payment.entity.PaymentStatus;
+import com.example.payment.exception.InvalidPaymentException;
+import com.example.payment.exception.InvalidPaymentStateException;
+import com.example.payment.exception.PaymentNotFoundException;
+import com.example.payment.repository.PaymentRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@Transactional(readOnly = true)
+public class PaymentService {
+
+    private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
+    private static final int MAX_IDEMPOTENCY_KEY_LENGTH = 64;
+
+    private final PaymentRepository paymentRepository;
+
+    // Constructor injection: no @Autowired needed, easy to unit test.
+    public PaymentService(PaymentRepository paymentRepository) {
+        this.paymentRepository = paymentRepository;
+    }
+
+    @Transactional
+    public PaymentCreationResult create(String idempotencyKey, PaymentRequest request) {
+        validateIdempotencyKey(idempotencyKey);
+
+        if (request.fromAccount().equals(request.toAccount())) {
+            throw new InvalidPaymentException("Source and destination accounts must be different");
+        }
+
+        // Same key seen before: return the original payment instead of paying twice.
+        Optional<Payment> existing = paymentRepository.findByIdempotencyKey(idempotencyKey);
+        if (existing.isPresent()) {
+            log.info("Idempotent replay for paymentId={}", existing.get().getId());
+            return new PaymentCreationResult(PaymentResponse.from(existing.get()), false);
+        }
+
+        Payment saved = paymentRepository.saveAndFlush(new Payment(
+                idempotencyKey,
+                request.fromAccount(),
+                request.toAccount(),
+                request.amount(),
+                request.currency(),
+                request.description()));
+
+        // Never log full account numbers.
+        log.info("Created payment id={}, amount={} {}, status={}",
+                saved.getId(), saved.getAmount(), saved.getCurrency(), saved.getStatus());
+        return new PaymentCreationResult(PaymentResponse.from(saved), true);
+    }
+
+    public PaymentResponse getById(UUID id) {
+        return PaymentResponse.from(findOrThrow(id));
+    }
+
+    public List<PaymentResponse> getAll(PaymentStatus status) {
+        List<Payment> payments = (status == null)
+                ? paymentRepository.findAllByOrderByCreatedAtDesc()
+                : paymentRepository.findByStatusOrderByCreatedAtDesc(status);
+        return payments.stream()
+                .map(PaymentResponse::from)
+                .toList();
+    }
+
+    @Transactional
+    public PaymentResponse update(UUID id, PaymentUpdateRequest request) {
+        Payment payment = findOrThrow(id);
+        requirePending(payment, "updated");
+
+        payment.updateDetails(request.amount(), request.description());
+        // No save() needed: the entity is managed, so the transaction flushes the change on commit.
+        log.info("Updated payment id={}", id);
+        return PaymentResponse.from(payment);
+    }
+
+    /**
+     * Payments are never physically deleted in banking (audit trail), so DELETE cancels.
+     * Cancelling an already cancelled payment is a no-op, which keeps DELETE idempotent.
+     */
+    @Transactional
+    public void cancel(UUID id) {
+        Payment payment = findOrThrow(id);
+        if (payment.getStatus() == PaymentStatus.CANCELLED) {
+            return;
+        }
+        requirePending(payment, "cancelled");
+
+        payment.cancel();
+        log.info("Cancelled payment id={}", id);
+    }
+
+    private Payment findOrThrow(UUID id) {
+        return paymentRepository.findById(id)
+                .orElseThrow(() -> new PaymentNotFoundException(id));
+    }
+
+    private void requirePending(Payment payment, String action) {
+        if (!payment.isPending()) {
+            throw new InvalidPaymentStateException(
+                    "Payment cannot be " + action + " because its status is " + payment.getStatus());
+        }
+    }
+
+    private void validateIdempotencyKey(String idempotencyKey) {
+        if (idempotencyKey == null || idempotencyKey.isBlank()
+                || idempotencyKey.length() > MAX_IDEMPOTENCY_KEY_LENGTH) {
+            throw new InvalidPaymentException(
+                    "Idempotency-Key header must be between 1 and " + MAX_IDEMPOTENCY_KEY_LENGTH + " characters");
+        }
+    }
+}
