@@ -92,6 +92,32 @@ graph TD
 | Build Tool | Maven 3.9.16, Maven Wrapper |
 | Version Control | Git, GitHub |
 
+## Platform Modernization
+
+The project was initially developed using Java 17 and Spring Boot 3.3.5 and subsequently migrated to Java 25 and Spring Boot 4.2.1.
+
+| Component | Previous | Current |
+|:----------|:---------|:--------|
+| Java | 17 | 25 |
+| Spring Boot | 3.3.5 | 4.2.1 |
+| Jackson | 2 | 3 |
+| JUnit | 5 | 6 |
+
+### Migration Highlights
+
+- Migrated Spring MVC and testing dependencies to Spring Boot 4 modules.
+- Adapted test serialization to Jackson 3 and replaced `@MockBean` with `@MockitoBean`.
+- Integrated the dedicated H2 Console module for local database inspection.
+- Retained Maven 3.9.16 after successful compatibility verification.
+- Preserved existing API contracts and business logic.
+
+### Migration Validation
+
+- Successful Maven clean build.
+- All 30 automated tests passed with zero failures.
+- Executable JAR startup verified using Java 25.
+- Payment API regression testing completed through Postman.
+
 ## Project Structure
 
 ```text
