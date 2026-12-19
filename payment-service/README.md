@@ -5,11 +5,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Java-17-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"/>
-  <img src="https://img.shields.io/badge/Spring%20Boot-3.3.5-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot"/>
+  <img src="https://img.shields.io/badge/Java-25-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"/>
+  <img src="https://img.shields.io/badge/Spring%20Boot-4.2.1-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot"/>
   <img src="https://img.shields.io/badge/API-REST-0078D4?style=flat-square" alt="REST API"/>
   <img src="https://img.shields.io/badge/Persistence-Spring%20Data%20JPA-59666C?style=flat-square" alt="Spring Data JPA"/>
-  <img src="https://img.shields.io/badge/Testing-JUnit%205-25A162?style=flat-square&logo=junit5&logoColor=white" alt="JUnit"/>
+  <img src="https://img.shields.io/badge/Testing-JUnit%206-25A162?style=flat-square&logo=junit5&logoColor=white" alt="JUnit"/>
 </p>
 
 <p align="center">
@@ -100,11 +100,12 @@ graph TD
 
 | Dependency | Responsibility |
 |:-----------|:---------------|
-| spring-boot-starter-web | REST APIs, JSON serialization, and embedded Tomcat |
+| spring-boot-starter-webmvc | REST APIs, JSON serialization, and embedded Tomcat |
 | spring-boot-starter-data-jpa | Data persistence, repositories, and transaction support |
 | spring-boot-starter-validation | Request validation using Jakarta Bean Validation |
 | h2 | In-memory database for local development |
-| spring-boot-starter-test | JUnit 5, Mockito, and MockMvc |
+| spring-boot-h2console | Browser-based database inspection and SQL execution during local development |
+| spring-boot-starter-webmvc-test | JUnit 6, Mockito, and MockMvc |
 
 ## Package Structure
 
@@ -150,7 +151,7 @@ payment-service/
 
 ### Prerequisites
 
-- JDK 17 or 21
+- JDK 25
 - Git
 
 The project uses Maven Wrapper. A separate Maven installation is not required.
@@ -458,7 +459,7 @@ The service includes automated controller and service layer tests.
 |:---------------|:---------------|
 | PaymentControllerTest | REST API behavior, request validation, and HTTP responses |
 | PaymentServiceTest | Payment business logic and service-level behavior |
-| JUnit 5 | Test execution and assertions |
+| JUnit 6 | Test execution and assertions |
 | Mockito | Mocking application dependencies |
 | MockMvc | Testing Spring MVC endpoints |
 

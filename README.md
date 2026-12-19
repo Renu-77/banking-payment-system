@@ -5,10 +5,10 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Java-17-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"/>
-  <img src="https://img.shields.io/badge/Spring%20Boot-3.3.5-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot"/>
+  <img src="https://img.shields.io/badge/Java-25-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java"/>
+  <img src="https://img.shields.io/badge/Spring%20Boot-4.2.1-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot"/>
   <img src="https://img.shields.io/badge/Maven-3.9.16-C71A36?style=flat-square&logo=apachemaven&logoColor=white" alt="Maven"/>
-  <img src="https://img.shields.io/badge/JUnit-5-25A162?style=flat-square&logo=junit5&logoColor=white" alt="JUnit"/>
+  <img src="https://img.shields.io/badge/JUnit-6-25A162?style=flat-square&logo=junit5&logoColor=white" alt="JUnit"/>
   <img src="https://img.shields.io/badge/Database-H2-4479A1?style=flat-square" alt="H2 Database"/>
 </p>
 
@@ -82,15 +82,41 @@ graph TD
 
 | Category | Technologies |
 |:---------|:-------------|
-| Programming Language | Java 17 |
-| Backend Framework | Spring Boot 3.3.5 |
+| Programming Language | Java 25 |
+| Backend Framework | Spring Boot 4.2.1 |
 | API Development | Spring MVC, REST APIs |
 | Persistence | Spring Data JPA, Hibernate |
 | Database | H2 |
 | Validation | Jakarta Bean Validation |
-| Testing | JUnit 5, Mockito |
+| Testing | JUnit 6, Mockito |
 | Build Tool | Maven 3.9.16, Maven Wrapper |
 | Version Control | Git, GitHub |
+
+## Platform Modernization
+
+The project was initially developed using Java 17 and Spring Boot 3.3.5 and subsequently migrated to Java 25 and Spring Boot 4.2.1.
+
+| Component | Previous | Current |
+|:----------|:---------|:--------|
+| Java | 17 | 25 |
+| Spring Boot | 3.3.5 | 4.2.1 |
+| Jackson | 2 | 3 |
+| JUnit | 5 | 6 |
+
+### Migration Highlights
+
+- Migrated Spring MVC and testing dependencies to Spring Boot 4 modules.
+- Adapted test serialization to Jackson 3 and replaced `@MockBean` with `@MockitoBean`.
+- Integrated the dedicated H2 Console module for local database inspection.
+- Retained Maven 3.9.16 after successful compatibility verification.
+- Preserved existing API contracts and business logic.
+
+### Migration Validation
+
+- Successful Maven clean build.
+- All 30 automated tests passed with zero failures.
+- Executable JAR startup verified using Java 25.
+- Payment API regression testing completed through Postman.
 
 ## Project Structure
 
@@ -132,7 +158,7 @@ The repository uses a multi-module Maven structure to support the independent de
 
 ### Prerequisites
 
-- JDK 17 or 21
+- JDK 25
 - Git
 
 > Maven is provided through the Maven Wrapper. A separate Maven installation is not required.
@@ -193,7 +219,7 @@ The current implementation uses an H2 in-memory database for local development.
 
 ## Testing
 
-The project includes automated controller and service layer tests using JUnit 5 and Mockito.
+The project includes automated controller and service layer tests using JUnit 6 and Mockito.
 
 **Windows**
 
@@ -245,7 +271,7 @@ The system is being developed incrementally through the following engineering mi
 <details>
 <summary><b>Phase 02 — Java and Database Engineering</b></summary>
 
-- [ ] Java 25 migration
+- [x] Java 25 migration
 - [ ] Pagination, sorting, and advanced filtering
 - [ ] PostgreSQL integration
 - [ ] Database indexing and query optimization
