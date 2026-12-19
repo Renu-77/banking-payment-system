@@ -227,7 +227,7 @@ http://localhost:8080
 
 The following examples use fictional account numbers for local testing.
 
-The cURL commands use Bash syntax and can be executed through Git Bash, Linux, or macOS. Alternatively, the requests can be imported into Postman.
+The following API request examples use Bash syntax and can be executed through Git Bash, Linux, or macOS. Alternatively, the requests can be imported into Postman.
 
 <details open>
 <summary><b>01 — Create a Payment</b></summary>
@@ -252,7 +252,7 @@ Idempotency-Key: order-1001
 }
 ```
 
-### cURL
+### Example API Request
 
 ```bash
 curl -i -X POST http://localhost:8080/api/v1/payments \
