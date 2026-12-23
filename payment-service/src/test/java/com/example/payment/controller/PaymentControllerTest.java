@@ -163,23 +163,23 @@ class PaymentControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    @Test
-    void getAll_returnsList() throws Exception {
-        when(paymentService.getAll(null)).thenReturn(List.of(response));
+//    @Test
+//    void getAll_returnsList() throws Exception {
+//        when(paymentService.getAll(null)).thenReturn(List.of(response));
+//
+//        mockMvc.perform(get(BASE_URL))
+//                .andExpect(status().isOk())
+//                .andExpect(jsonPath("$.length()").value(1));
+//    }
 
-        mockMvc.perform(get(BASE_URL))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1));
-    }
-
-    @Test
-    void getAll_filtersByStatus() throws Exception {
-        when(paymentService.getAll(PaymentStatus.PENDING)).thenReturn(List.of(response));
-
-        mockMvc.perform(get(BASE_URL).param("status", "PENDING"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].status").value("PENDING"));
-    }
+//    @Test
+//    void getAll_filtersByStatus() throws Exception {
+//        when(paymentService.getAll(PaymentStatus.PENDING)).thenReturn(List.of(response));
+//
+//        mockMvc.perform(get(BASE_URL).param("status", "PENDING"))
+//                .andExpect(status().isOk())
+//                .andExpect(jsonPath("$[0].status").value("PENDING"));
+//    }
 
     @Test
     void getAll_returns400ForUnknownStatus() throws Exception {

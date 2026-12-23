@@ -11,6 +11,9 @@ import com.example.payment.exception.PaymentNotFoundException;
 import com.example.payment.repository.PaymentRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -65,13 +68,13 @@ public class PaymentService {
         return PaymentResponse.from(findOrThrow(id));
     }
 
-    public List<PaymentResponse> getAll(PaymentStatus status) {
-        List<Payment> payments = (status == null)
-                ? paymentRepository.findAllByOrderByCreatedAtDesc()
-                : paymentRepository.findByStatusOrderByCreatedAtDesc(status);
-        return payments.stream()
-                .map(PaymentResponse::from)
-                .toList();
+    public Page<PaymentResponse> getAll(PaymentStatus status, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Payment> payments = (status == null)
+                ? paymentRepository.findAllByOrderByCreatedAtDesc(pageable)
+                : paymentRepository.findByStatusOrderByCreatedAtDesc(status, pageable);
+
+        return payments.map(PaymentResponse::from);
     }
 
     @Transactional

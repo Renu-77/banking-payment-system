@@ -1,7 +1,11 @@
 package com.example.payment.repository;
 
+import com.example.payment.dto.PaymentResponse;
 import com.example.payment.entity.Payment;
 import com.example.payment.entity.PaymentStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -14,7 +18,7 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
 
     Optional<Payment> findByIdempotencyKey(String idempotencyKey);
 
-    List<Payment> findAllByOrderByCreatedAtDesc();
+    Page<Payment> findAllByOrderByCreatedAtDesc(Pageable pageable);
 
-    List<Payment> findByStatusOrderByCreatedAtDesc(PaymentStatus status);
+    Page<Payment> findByStatusOrderByCreatedAtDesc(PaymentStatus status, Pageable pageable);
 }

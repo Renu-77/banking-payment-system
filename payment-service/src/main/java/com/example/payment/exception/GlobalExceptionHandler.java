@@ -10,10 +10,14 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
+
+import static org.springframework.web.servlet.function.ServerResponse.badRequest;
 
 /**
  * One place that turns exceptions into consistent JSON error responses.
@@ -57,6 +61,29 @@ public class GlobalExceptionHandler {
                 "Validation failed",
                 fieldErrors);
         return ResponseEntity.badRequest().body(body);
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<ErrorResponse>  handlerMethodValidation(HandlerMethodValidationException ex){
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+        // .orElse produces fallback names such as arg0, arg1, and avoids duplicate keys.
+        ex.getValueResults()
+                .forEach(result -> {
+                    String parameterName = Optional.ofNullable(result.getMethodParameter().getParameterName()
+                    ).orElse("args" + result.getMethodParameter().getParameterIndex());
+                    result.getResolvableErrors().forEach(errorResult -> {
+                                String parameterError = errorResult.getDefaultMessage();
+                                fieldErrors.putIfAbsent(parameterName, parameterError);
+                            }
+                    );
+                });
+        ErrorResponse body = ErrorResponse.withFieldErrors(
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                "Validation failed",
+                fieldErrors
+        );
+                return ResponseEntity.badRequest().body(body);
     }
 
     @ExceptionHandler(MissingRequestHeaderException.class)

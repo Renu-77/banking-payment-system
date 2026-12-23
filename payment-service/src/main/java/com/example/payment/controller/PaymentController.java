@@ -7,6 +7,8 @@ import com.example.payment.entity.PaymentStatus;
 import com.example.payment.service.PaymentCreationResult;
 import com.example.payment.service.PaymentService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,7 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -57,8 +58,8 @@ public class PaymentController {
     }
 
     @GetMapping
-    public List<PaymentResponse> getAll(@RequestParam(required = false) PaymentStatus status) {
-        return paymentService.getAll(status); // 200, optional ?status=PENDING
+    public Page<PaymentResponse> getAll(@RequestParam(required = false) PaymentStatus status, @RequestParam(defaultValue = "0") @PositiveOrZero int page, @RequestParam(defaultValue = "10") @Min(value = 1) @Max(value = 100) int size) {
+        return paymentService.getAll(status, page, size); // 200, optional ?status=PENDING
     }
 
     @PutMapping("/{id}")
