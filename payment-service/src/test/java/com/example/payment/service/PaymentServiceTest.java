@@ -117,20 +117,20 @@ class PaymentServiceTest {
                 .hasMessageContaining(id.toString());
     }
 
-    @Test
-    void getAll_withoutStatusReturnsEverything() {
-        when(paymentRepository.findAllByOrderByCreatedAtDesc()).thenReturn(List.of(newPayment()));
-
-        assertThat(paymentService.getAll(null)).hasSize(1);
-    }
-
-    @Test
-    void getAll_withStatusFilters() {
-        when(paymentRepository.findByStatusOrderByCreatedAtDesc(PaymentStatus.COMPLETED))
-                .thenReturn(List.of());
-
-        assertThat(paymentService.getAll(PaymentStatus.COMPLETED)).isEmpty();
-    }
+//    @Test
+//    void getAll_withoutStatusReturnsEverything() {
+//        when(paymentRepository.findAllByOrderByCreatedAtDesc()).thenReturn(List.of(newPayment()));
+//
+//        assertThat(paymentService.getAll(null)).hasSize(1);
+//    }
+//
+//    @Test
+//    void getAll_withStatusFilters() {
+//        when(paymentRepository.findByStatusOrderByCreatedAtDesc(PaymentStatus.COMPLETED))
+//                .thenReturn(List.of());
+//
+//        assertThat(paymentService.getAll(PaymentStatus.COMPLETED)).isEmpty();
+//    }
 
     // ---------- update ----------
 

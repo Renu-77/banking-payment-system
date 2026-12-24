@@ -2,26 +2,20 @@ package com.example.payment.controller;
 
 import com.example.payment.dto.PaymentRequest;
 import com.example.payment.dto.PaymentResponse;
+import com.example.payment.dto.PaymentSearchRequest;
 import com.example.payment.dto.PaymentUpdateRequest;
 import com.example.payment.entity.PaymentStatus;
 import com.example.payment.service.PaymentCreationResult;
 import com.example.payment.service.PaymentService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import lombok.val;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -57,8 +51,8 @@ public class PaymentController {
     }
 
     @GetMapping
-    public List<PaymentResponse> getAll(@RequestParam(required = false) PaymentStatus status) {
-        return paymentService.getAll(status); // 200, optional ?status=PENDING
+    public Page<PaymentResponse> getAll(@Valid @ModelAttribute PaymentSearchRequest paymentSearchRequest) {
+        return paymentService.getAll(paymentSearchRequest);
     }
 
     @PutMapping("/{id}")
