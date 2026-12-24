@@ -2,23 +2,23 @@ package com.example.payment.service;
 
 import com.example.payment.dto.PaymentRequest;
 import com.example.payment.dto.PaymentResponse;
+import com.example.payment.dto.PaymentSearchRequest;
 import com.example.payment.dto.PaymentUpdateRequest;
 import com.example.payment.entity.Payment;
 import com.example.payment.entity.PaymentStatus;
-import com.example.payment.exception.InvalidPaymentException;
-import com.example.payment.exception.InvalidPaymentStateException;
-import com.example.payment.exception.PaymentNotFoundException;
+import com.example.payment.exception.*;
 import com.example.payment.repository.PaymentRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
-import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -27,6 +27,7 @@ public class PaymentService {
 
     private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
     private static final int MAX_IDEMPOTENCY_KEY_LENGTH = 64;
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("createdAt", "amount", "updatedAt");
 
     private final PaymentRepository paymentRepository;
 
@@ -68,11 +69,13 @@ public class PaymentService {
         return PaymentResponse.from(findOrThrow(id));
     }
 
-    public Page<PaymentResponse> getAll(PaymentStatus status, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
-        Page<Payment> payments = (status == null)
-                ? paymentRepository.findAllByOrderByCreatedAtDesc(pageable)
-                : paymentRepository.findByStatusOrderByCreatedAtDesc(status, pageable);
+    public Page<PaymentResponse> getAll(PaymentSearchRequest paymentSearchRequest) {
+        validateSortByParameter(paymentSearchRequest.getSortBy());
+        Sort sort = Sort.by(validateSortDirection(paymentSearchRequest.getSortDirection()), paymentSearchRequest.getSortBy()).and(Sort.by(Sort.Direction.ASC, "id"));
+        Pageable pageable = PageRequest.of(paymentSearchRequest.getPage(), paymentSearchRequest.getSize(), sort);
+        Page<Payment> payments = (paymentSearchRequest.getStatus() == null)
+                ? paymentRepository.findAll(pageable)
+                : paymentRepository.findByStatus(paymentSearchRequest.getStatus(), pageable);
 
         return payments.map(PaymentResponse::from);
     }
@@ -104,6 +107,14 @@ public class PaymentService {
         log.info("Cancelled payment id={}", id);
     }
 
+    private Sort.Direction validateSortDirection(String sortDirection) {
+    try{
+            return Sort.Direction.fromString(sortDirection);
+        } catch (IllegalArgumentException e){
+            throw new InvalidSortParameterException("Invalid sortDirection parameter. Allowed values: asc, desc");
+        }
+    }
+
     private Payment findOrThrow(UUID id) {
         return paymentRepository.findById(id)
                 .orElseThrow(() -> new PaymentNotFoundException(id));
@@ -113,6 +124,12 @@ public class PaymentService {
         if (!payment.isPending()) {
             throw new InvalidPaymentStateException(
                     "Payment cannot be " + action + " because its status is " + payment.getStatus());
+        }
+    }
+
+    private void validateSortByParameter(String sortBy) {
+        if (sortBy == null || !ALLOWED_SORT_FIELDS.contains(sortBy)) {
+            throw new InvalidSortParameterException("Invalid sortBy parameter. Allowed fields: " + ALLOWED_SORT_FIELDS);
         }
     }
 

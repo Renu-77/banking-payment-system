@@ -18,7 +18,5 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
 
     Optional<Payment> findByIdempotencyKey(String idempotencyKey);
 
-    Page<Payment> findAllByOrderByCreatedAtDesc(Pageable pageable);
-
-    Page<Payment> findByStatusOrderByCreatedAtDesc(PaymentStatus status, Pageable pageable);
+    Page<Payment> findByStatus(PaymentStatus status, Pageable pageable);
 }
